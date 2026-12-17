@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pdfplumber
+joblib
+scikit-learn==1.6.1
