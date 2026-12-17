@@ -4,6 +4,9 @@ from pathlib import Path
 from fastapi import FastAPI, UploadFile, File
 import pdfplumber
 import io
+from fastapi.responses import FileResponse
+
+
 app = FastAPI()
 
 # Chemin du modèle
@@ -14,7 +17,7 @@ pipeline = joblib.load(chemin_modele)
 
 @app.get("/")
 def accueil():
-    return {"message": "Mon API de classification fonctionne !"}
+    return FileResponse("app/static/index.html")
 
 @app.post("/predict")
 async def predire(fichier: UploadFile = File(...)):

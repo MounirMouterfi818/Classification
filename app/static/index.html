@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassifIA - Classification intelligente</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: #f4f7fc;
+            color: #17243b;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 24px 8%;
+            background: white;
+            border-bottom: 1px solid #e8edf5;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2457d6;
+        }
+
+        .logo span {
+            color: #17243b;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 75px auto;
+            padding: 0 24px;
+            text-align: center;
+        }
+
+        .etiquette {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 30px;
+            background: #e8efff;
+            color: #2457d6;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 42px;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        h1 span {
+            color: #2457d6;
+        }
+
+        .description {
+            color: #718096;
+            font-size: 17px;
+            line-height: 1.7;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .zone {
+            background: white;
+            border: 2px dashed #cbd7eb;
+            border-radius: 18px;
+            padding: 45px 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .zone:hover {
+            border-color: #2457d6;
+            background: #fafcff;
+        }
+
+        .icone {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .zone h2 {
+            font-size: 19px;
+            margin-bottom: 10px;
+        }
+
+        .zone p {
+            color: #8995a8;
+            font-size: 14px;
+        }
+
+        input {
+            display: none;
+        }
+
+        .nom-fichier {
+            margin-top: 18px;
+            color: #2457d6;
+            font-weight: 600;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 10px;
+            background: #2457d6;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #1944b3;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #resultat {
+            margin-top: 30px;
+            padding: 22px;
+            border-radius: 12px;
+            background: white;
+            display: none;
+            box-shadow: 0 5px 20px #17243b0d;
+        }
+
+        footer {
+            margin-top: 80px;
+            padding: 25px;
+            text-align: center;
+            color: #9aa5b5;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 31px;
+            }
+
+            main {
+                margin-top: 45px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">Classif<span>IA</span></div>
+    </header>
+
+    <main>
+        <div class="etiquette">INTELLIGENCE ARTIFICIELLE</div>
+
+        <h1>
+            La classification intelligente
+            <span>de vos documents</span>
+        </h1>
+
+        <p class="description">
+            Importez votre document PDF et laissez notre modèle
+            d'intelligence artificielle déterminer s'il s'agit
+            d'un CV ou d'une offre d'emploi.
+        </p>
+
+        <div class="zone" onclick="document.getElementById('fichier').click()">
+            <div class="icone">📄</div>
+            <h2>Déposez votre document ici</h2>
+            <p>ou cliquez pour parcourir vos fichiers</p>
+
+            <input type="file" id="fichier" accept=".pdf"
+                   onchange="afficherFichier()">
+
+            <div class="nom-fichier" id="nomFichier"></div>
+        </div>
+
+        <button id="boutonAnalyser" onclick="analyserDocument()" disabled>
+            Analyser le document
+        </button>
+
+        <div id="resultat"></div>
+    </main>
+
+    <footer>
+        ClassifIA · Classification intelligente de documents
+    </footer>
+
+    <script>
+    function afficherFichier() {
+        const fichier = document.getElementById("fichier").files[0];
+        const nomFichier = document.getElementById("nomFichier");
+        const bouton = document.getElementById("boutonAnalyser");
+
+        if (fichier && fichier.type === "application/pdf") {
+            nomFichier.textContent = "📎 " + fichier.name;
+            bouton.disabled = false;
+        } else {
+            nomFichier.textContent = "Veuillez sélectionner un fichier PDF.";
+            bouton.disabled = true;
+        }
+    }
+
+    async function analyserDocument() {
+        const fichier = document.getElementById("fichier").files[0];
+        const bouton = document.getElementById("boutonAnalyser");
+        const resultat = document.getElementById("resultat");
+
+        if (!fichier) return;
+
+        const donnees = new FormData();
+        donnees.append("fichier", fichier);
+
+        bouton.disabled = true;
+        bouton.textContent = "Analyse en cours...";
+        resultat.style.display = "block";
+        resultat.textContent = "Votre document est en cours d'analyse...";
+
+        try {
+            const reponse = await fetch("/predict", {
+                method: "POST",
+                body: donnees
+            });
+
+            if (!reponse.ok) {
+                throw new Error("Erreur lors de l'analyse du document.");
+            }
+
+            const donneesResultat = await reponse.json();
+
+            resultat.textContent =
+                "Résultat : " + donneesResultat.prediction.toUpperCase();
+
+        } catch (erreur) {
+            resultat.textContent = erreur.message;
+        } finally {
+            bouton.disabled = false;
+            bouton.textContent = "Analyser le document";
+        }
+    } 
+    </script>
+
+</body>
+</html>
